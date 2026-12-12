@@ -69,7 +69,7 @@ for loop = 2:1:N-1
         stateg(loop,xn) = 0.5*(1-Courant)*(stateg(loop-1,xn+1)) + 0.5*(1+Courant)*(stateg(loop-1,xn-1));
     end
     %close
-    plot(x,stateg(loop,:))
+    plot(x,statef(loop,:))
     pause(0.1)
 end
 
@@ -93,11 +93,36 @@ for loop = 2:1:N-1
         stateg(loop,xn) = (1-Courant)*(stateg(loop-1,xn)) + (Courant)*(stateg(loop-1,xn-1));
     end
     %close
-    plot(x,stateg(loop,:))
+    plot(x,statef(loop,:))
     pause(0.1)
 end
 
 end
 
-%BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)#
+%BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
 
+
+function LaxWendoff(N,M,f,g,c,deltaT,deltax,x)
+statef = zeros(N,(2.*M)-1);
+statef(1,:) = f;
+stateg = zeros(N,(2.*M)-1);
+stateg(1,:) = g;
+Courant = c*deltaT/deltax;
+for loop = 2:1:N-1
+    statef(loop,1) = 0;
+    statef(loop,end) = 0;
+    stateg(loop,1) = 0;
+    stateg(loop,end) = 0;
+    for xn = 2:1:(2.*M)-2
+        statef(loop,xn) = statef(loop-1,xn) - 0.5*Courant*(statef(loop-1,xn+1)-statef(loop-1,xn-1)) + 0.5*Courant^2*(statef(loop-1,xn+1)-2*statef(loop-1,xn)+statef(loop-1,xn-1));
+        stateg(loop,xn) = stateg(loop-1,xn) - 0.5*Courant*(stateg(loop-1,xn+1)-stateg(loop-1,xn-1)) + 0.5*Courant^2*(stateg(loop-1,xn+1)-2*stateg(loop-1,xn)+stateg(loop-1,xn-1));
+    end
+    %close
+    plot(x,statef(loop,:))
+    pause(0.1)
+end
+
+end
+
+
+LaxWendoff(N,M,f,g,c,deltaT,deltax,x)
