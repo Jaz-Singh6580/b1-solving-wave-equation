@@ -3,9 +3,9 @@
 % Solve with initial conditions u(x,t) = f(x) and = g(x) for x = 0 and t = 0
 % f(x) = e^ (-1/1-x^2) if mod(x) < 1 else 0 (Done)
 % g(x) = x if 0<x<1 else 0   (Done)
-% Use FTCS plot solution as function of x in uniform intervals of t 
+% Use FTCS plot solution as function of x in uniform intervals of t (Done)
 % Is this numerically stable or unstable, can it be made less unstable by reducing time step delta t for a fixed C
-% Use Lax-Friedrichs again plot as function of x in uniform intervals of t 
+% Use Lax-Friedrichs again plot as function of x in uniform intervals of t (Done)
 % What happens to performance for different values of C and for different values of delta t at fixed C, Perform stability analysis, for what values of C is it stable.
 % Compare FTCS and Lax-Friedrichs, which is better or are they both good/ neither of them are
 % Use basic upwinding method, compare to Lax-Friedrichs method. According to stability analysis what are constraints on C
@@ -75,4 +75,29 @@ end
 
 end
 
-LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
+%LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
+
+function BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
+statef = zeros(N,(2.*M)-1);
+statef(1,:) = f;
+stateg = zeros(N,(2.*M)-1);
+stateg(1,:) = g;
+Courant = c*deltaT/deltax;
+for loop = 2:1:N-1
+    statef(loop,1) = 0;
+    statef(loop,end) = 0;
+    stateg(loop,1) = 0;
+    stateg(loop,end) = 0;
+    for xn = 2:1:(2.*M)-2
+        statef(loop,xn) = (1-Courant)*(statef(loop-1,xn)) + (Courant)*(statef(loop-1,xn-1));
+        stateg(loop,xn) = (1-Courant)*(stateg(loop-1,xn)) + (Courant)*(stateg(loop-1,xn-1));
+    end
+    %close
+    plot(x,stateg(loop,:))
+    pause(0.1)
+end
+
+end
+
+%BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)#
+
