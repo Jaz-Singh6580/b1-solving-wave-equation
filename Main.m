@@ -14,6 +14,10 @@
 % What method is the best, reasons for different behaviour, expected to hold for more complicated PDE's
 % Pick a feature of problems investigated and think of how it can lead to different approach if it were changed or generalised.
 
+clear all
+clc
+
+
 tf = 1;
 xf = 3;
 N = 301;
@@ -28,14 +32,22 @@ t = 0:deltaT:tf;
 f = exp(-1./max(1-x.^2,eps)).*(abs(x)<1);  %setting up f(x) initial condition
 g = x.*(x>0 & x<1);                        %setting up g(x) initial condition
 
+
 %FTCS
 function FTCS(N,M,f,g,c,deltaT,deltax,x)
 statef = zeros(N,(2.*M)-1);
 statef(1,:) = f;
 stateg = zeros(N,(2.*M)-1);
 stateg(1,:) = g;
-%figure
-%plot(x,stateg(1,:))
+
+f1 = figure();
+t1 = tiledlayout(2,2);
+title(t1,'Plots for t=0.25, t=0.5, t=0.75, t=1; For FTCS with initial condition u(x,t) = f(x)')
+
+f2 = figure();
+t2 = tiledlayout(2,2);
+title(t2,'Plots for t=0.25, t=0.5, t=0.75, t=1; For FTCS with initial condition u(x,t) = g(x)')
+
 for loop = 2:1:N
     statef(loop,1) = 0;
     statef(loop,end) = 0;
@@ -45,13 +57,28 @@ for loop = 2:1:N
         statef(loop,xn) = (-1*(c*deltaT/(2*deltax))*(statef(loop-1,xn+1)-statef(loop-1,xn-1)))+(statef(loop-1,xn));
         stateg(loop,xn) = (-1*(c*deltaT/(2*deltax))*(stateg(loop-1,xn+1)-stateg(loop-1,xn-1)))+(stateg(loop-1,xn));
     end
-    %close
-    plot(x,stateg(loop,:))
-    pause(0.1)
+    
+    nexttile(t1,1)
+    plot(x,statef(76,:))
+    nexttile(t1,2)
+    plot(x,statef(151,:))
+    nexttile(t1,3)
+    plot(x,statef(226,:))
+    nexttile(t1,4)
+    plot(x,statef(301,:))
+
+    nexttile(t2,1)
+    plot(x,stateg(76,:))
+    nexttile(t2,2)
+    plot(x,stateg(151,:))
+    nexttile(t2,3)
+    plot(x,stateg(226,:))
+    nexttile(t2,4)
+    plot(x,stateg(301,:))
 end
 end
 
-%FTCS(N,M,f,g,c,deltaT,deltax,x)
+FTCS(N,M,f,g,c,deltaT,deltax,x)
 
 function LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
 statef = zeros(N,(2.*M)-1);
@@ -59,6 +86,15 @@ statef(1,:) = f;
 stateg = zeros(N,(2.*M)-1);
 stateg(1,:) = g;
 Courant = c*deltaT/deltax;
+
+f3 = figure();
+t3 = tiledlayout(2,2);
+title(t3,'Plots for t=0.25, t=0.5, t=0.75, t=1; For Lax-Friedrichs with initial condition u(x,t) = f(x)')
+
+f4 = figure();
+t4 = tiledlayout(2,2);
+title(t4,'Plots for t=0.25, t=0.5, t=0.75, t=1; For Lax-Friedrichs with initial condition u(x,t) = g(x)')
+
 for loop = 2:1:N
     statef(loop,1) = 0;
     statef(loop,end) = 0;
@@ -68,14 +104,31 @@ for loop = 2:1:N
         statef(loop,xn) = 0.5*(1-Courant)*(statef(loop-1,xn+1)) + 0.5*(1+Courant)*(statef(loop-1,xn-1));
         stateg(loop,xn) = 0.5*(1-Courant)*(stateg(loop-1,xn+1)) + 0.5*(1+Courant)*(stateg(loop-1,xn-1));
     end
-    %close
-    plot(x,statef(loop,:))
-    pause(0.1)
-end
+    
+    nexttile(t3,1)
+    plot(x,statef(76,:))
+    nexttile(t3,2)
+    plot(x,statef(151,:))
+    nexttile(t3,3)
+    plot(x,statef(226,:))
+    nexttile(t3,4)
+    plot(x,statef(301,:))
+
+    nexttile(t4,1)
+    plot(x,stateg(76,:))
+    nexttile(t4,2)
+    plot(x,stateg(151,:))
+    nexttile(t4,3)
+    plot(x,stateg(226,:))
+    nexttile(t4,4)
+    plot(x,stateg(301,:))
+
 
 end
 
-%LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
+end
+
+LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
 
 function BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
 statef = zeros(N,(2.*M)-1);
@@ -83,6 +136,15 @@ statef(1,:) = f;
 stateg = zeros(N,(2.*M)-1);
 stateg(1,:) = g;
 Courant = c*deltaT/deltax;
+
+f5 = figure();
+t5 = tiledlayout(2,2);
+title(t5,'Plots for t=0.25, t=0.5, t=0.75, t=1; For Basic Upwinding with initial condition u(x,t) = f(x)')
+
+f6 = figure();
+t6 = tiledlayout(2,2);
+title(t6,'Plots for t=0.25, t=0.5, t=0.75, t=1; For Basic Upwinding with initial condition u(x,t) = g(x)')
+
 for loop = 2:1:N
     statef(loop,1) = 0;
     statef(loop,end) = 0;
@@ -92,14 +154,30 @@ for loop = 2:1:N
         statef(loop,xn) = (1-Courant)*(statef(loop-1,xn)) + (Courant)*(statef(loop-1,xn-1));
         stateg(loop,xn) = (1-Courant)*(stateg(loop-1,xn)) + (Courant)*(stateg(loop-1,xn-1));
     end
-    %close
-    plot(x,statef(loop,:))
-    pause(0.1)
-end
+
+    nexttile(t5,1)
+    plot(x,statef(76,:))
+    nexttile(t5,2)
+    plot(x,statef(151,:))
+    nexttile(t5,3)
+    plot(x,statef(226,:))
+    nexttile(t5,4)
+    plot(x,statef(301,:))
+
+    nexttile(t6,1)
+    plot(x,stateg(76,:))
+    nexttile(t6,2)
+    plot(x,stateg(151,:))
+    nexttile(t6,3)
+    plot(x,stateg(226,:))
+    nexttile(t6,4)
+    plot(x,stateg(301,:))
 
 end
 
-%BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
+end
+
+BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
 
 
 function LaxWendroff(N,M,f,g,c,deltaT,deltax,x)
@@ -108,6 +186,15 @@ statef(1,:) = f;
 stateg = zeros(N,(2.*M)-1);
 stateg(1,:) = g;
 Courant = c*deltaT/deltax;
+
+f7 = figure();
+t7 = tiledlayout(2,2);
+title(t7,'Plots for t=0.25, t=0.5, t=0.75, t=1; For Lax-Wendroff with initial condition u(x,t) = f(x)')
+
+f8 = figure();
+t8 = tiledlayout(2,2);
+title(t8,'Plots for t=0.25, t=0.5, t=0.75, t=1; For Lax-Wendroff with initial condition u(x,t) = g(x)')
+
 for loop = 2:1:N
     statef(loop,1) = 0;
     statef(loop,end) = 0;
@@ -117,12 +204,29 @@ for loop = 2:1:N
         statef(loop,xn) = statef(loop-1,xn) - 0.5*Courant*(statef(loop-1,xn+1)-statef(loop-1,xn-1)) + 0.5*Courant^2*(statef(loop-1,xn+1)-2*statef(loop-1,xn)+statef(loop-1,xn-1));
         stateg(loop,xn) = stateg(loop-1,xn) - 0.5*Courant*(stateg(loop-1,xn+1)-stateg(loop-1,xn-1)) + 0.5*Courant^2*(stateg(loop-1,xn+1)-2*stateg(loop-1,xn)+stateg(loop-1,xn-1));
     end
-    %close
-    plot(x,statef(loop,:))
-    pause(0.1)
+    
+    nexttile(t7,1)
+    plot(x,statef(76,:))
+    nexttile(t7,2)
+    plot(x,statef(151,:))
+    nexttile(t7,3)
+    plot(x,statef(226,:))
+    nexttile(t7,4)
+    plot(x,statef(301,:))
+
+    nexttile(t8,1)
+    plot(x,stateg(76,:))
+    nexttile(t8,2)
+    plot(x,stateg(151,:))
+    nexttile(t8,3)
+    plot(x,stateg(226,:))
+    nexttile(t8,4)
+    plot(x,stateg(301,:))
+
 end
 
 end
 
 
 LaxWendroff(N,M,f,g,c,deltaT,deltax,x)
+
