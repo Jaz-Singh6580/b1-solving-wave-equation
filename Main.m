@@ -102,7 +102,7 @@ end
 %BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
 
 
-function LaxWendoff(N,M,f,g,c,deltaT,deltax,x)
+function LaxWendroff(N,M,f,g,c,deltaT,deltax,x)
 statef = zeros(N,(2.*M)-1);
 statef(1,:) = f;
 stateg = zeros(N,(2.*M)-1);
@@ -125,4 +125,4 @@ end
 end
 
 
-LaxWendoff(N,M,f,g,c,deltaT,deltax,x)
+LaxWendroff(N,M,f,g,c,deltaT,deltax,x)
