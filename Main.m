@@ -29,6 +29,7 @@ f = exp(-1./max(1-x.^2,eps)).*(abs(x)<1);  %setting up f(x) initial condition
 g = x.*(x>0 & x<1);                        %setting up g(x) initial condition
 
 %FTCS
+function FTCS(N,M,f,g,c,deltaT,deltax,x)
 statef = zeros(N,(2.*M)-1);
 statef(1,:) = f;
 stateg = zeros(N,(2.*M)-1);
@@ -45,6 +46,9 @@ for loop = 2:1:N-1
         stateg(loop,xn) = (-1*(c*deltaT/(2*deltax))*(stateg(loop-1,xn+1)-stateg(loop-1,xn-1)))+(stateg(loop-1,xn));
     end
     %close
-    %plot(x,stateg(loop,:))
-    %pause(0.1)
+    plot(x,stateg(loop,:))
+    pause(0.1)
 end
+end
+
+FTCS(N,M,f,g,c,deltaT,deltax,x)
