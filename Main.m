@@ -78,7 +78,7 @@ for loop = 2:1:N
 end
 end
 
-FTCS(N,M,f,g,c,deltaT,deltax,x)
+%FTCS(N,M,f,g,c,deltaT,deltax,x)
 
 function LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
 statef = zeros(N,(2.*M)-1);
@@ -128,7 +128,7 @@ end
 
 end
 
-LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
+%LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
 
 function BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
 statef = zeros(N,(2.*M)-1);
@@ -177,7 +177,7 @@ end
 
 end
 
-BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
+%BasicUpwinding(N,M,f,g,c,deltaT,deltax,x)
 
 
 function LaxWendroff(N,M,f,g,c,deltaT,deltax,x)
@@ -228,5 +228,82 @@ end
 end
 
 
-LaxWendroff(N,M,f,g,c,deltaT,deltax,x)
+%LaxWendroff(N,M,f,g,c,deltaT,deltax,x)
+
+
+function effectwithc(N,M,f,g,deltaT,deltax,x)
+statef2 = zeros(N,(2.*M)-1);
+statef2(1,:) = f;
+stateg2 = zeros(N,(2.*M)-1);
+stateg2(1,:) = g;
+
+statef3 = zeros(N,(2.*M)-1);
+statef3(1,:) = f;
+stateg3 = zeros(N,(2.*M)-1);
+stateg3(1,:) = g;
+
+statef4 = zeros(N,(2.*M)-1);
+statef4(1,:) = f;
+stateg4 = zeros(N,(2.*M)-1);
+stateg4(1,:) = g;
+
+
+c = [0.5 0.75 1.25 2];
+Courant = c.*deltaT./deltax;
+
+
+for cour = Courant 
+for loop = 2:1:N
+
+    statef2(loop,1) = 0;
+    statef2(loop,end) = 0;
+    stateg2(loop,1) = 0;
+    stateg2(loop,end) = 0;
+
+    statef3(loop,1) = 0;
+    statef3(loop,end) = 0;
+    stateg3(loop,1) = 0;
+    stateg3(loop,end) = 0;
+
+    statef4(loop,1) = 0;
+    statef4(loop,end) = 0;
+    stateg4(loop,1) = 0;
+    stateg4(loop,end) = 0;
+
+    for xn = 2:1:(2.*M)-2
+
+        statef2(loop,xn) = 0.5*(1-cour)*(statef2(loop-1,xn+1)) + 0.5*(1+cour)*(statef2(loop-1,xn-1));
+        stateg2(loop,xn) = 0.5*(1-cour)*(stateg2(loop-1,xn+1)) + 0.5*(1+cour)*(stateg2(loop-1,xn-1));
+
+        statef3(loop,xn) = (1-cour)*(statef3(loop-1,xn)) + (cour)*(statef3(loop-1,xn-1));
+        stateg3(loop,xn) = (1-cour)*(stateg3(loop-1,xn)) + (cour)*(stateg3(loop-1,xn-1));
+
+        statef4(loop,xn) = statef4(loop-1,xn) - 0.5*cour*(statef4(loop-1,xn+1)-statef4(loop-1,xn-1)) + 0.5*cour^2*(statef4(loop-1,xn+1)-2*statef4(loop-1,xn)+statef4(loop-1,xn-1));
+        stateg4(loop,xn) = stateg4(loop-1,xn) - 0.5*cour*(stateg4(loop-1,xn+1)-stateg4(loop-1,xn-1)) + 0.5*cour^2*(stateg4(loop-1,xn+1)-2*stateg4(loop-1,xn)+stateg4(loop-1,xn-1));
+    end
+
+end
+figure()
+tile = tiledlayout(3,1);
+nexttile(tile,1)
+plot(x,statef2(301,:))
+nexttile(tile,2)
+plot(x,statef3(301,:))
+nexttile(tile,3)
+plot(x,statef4(301,:))
+
+figure()
+tile = tiledlayout(3,1);
+nexttile(tile,1)
+plot(x,stateg2(301,:))
+nexttile(tile,2)
+plot(x,stateg3(301,:))
+nexttile(tile,3)
+plot(x,stateg4(301,:))
+
+end
+
+end
+
+%effectwithc(N,M,f,g,deltaT,deltax,x)
 
