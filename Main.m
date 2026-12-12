@@ -51,4 +51,28 @@ for loop = 2:1:N-1
 end
 end
 
-FTCS(N,M,f,g,c,deltaT,deltax,x)
+%FTCS(N,M,f,g,c,deltaT,deltax,x)
+
+function LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
+statef = zeros(N,(2.*M)-1);
+statef(1,:) = f;
+stateg = zeros(N,(2.*M)-1);
+stateg(1,:) = g;
+Courant = c*deltaT/deltax;
+for loop = 2:1:N-1
+    statef(loop,1) = 0;
+    statef(loop,end) = 0;
+    stateg(loop,1) = 0;
+    stateg(loop,end) = 0;
+    for xn = 2:1:(2.*M)-2
+        statef(loop,xn) = 0.5*(1-Courant)*(statef(loop-1,xn+1)) + 0.5*(1+Courant)*(statef(loop-1,xn-1));
+        stateg(loop,xn) = 0.5*(1-Courant)*(stateg(loop-1,xn+1)) + 0.5*(1+Courant)*(stateg(loop-1,xn-1));
+    end
+    %close
+    plot(x,stateg(loop,:))
+    pause(0.1)
+end
+
+end
+
+LaxFriedrichs(N,M,f,g,c,deltaT,deltax,x)
