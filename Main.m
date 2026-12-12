@@ -304,12 +304,12 @@ end
 
 end
 
-effectwithc(N,M,f,g,deltaT,deltax,x)
+%effectwithc(N,M,f,g,deltaT,deltax,x)
 
 function effectwithdeltax(N,c,deltaT,xf)
 
 Mlist = [101,501,1001];
-deltaxlist = xf./(Mlist-1)
+deltaxlist = xf./(Mlist-1);
 
 
 for deltax = deltaxlist 
@@ -369,23 +369,104 @@ for deltax = deltaxlist
     figure()
     tile = tiledlayout(3,1);
     nexttile(tile,1)
-    plot(x,statef2(301,:))
+    plot(x,statef2(end,:))
     nexttile(tile,2)
-    plot(x,statef3(301,:))
+    plot(x,statef3(end,:))
     nexttile(tile,3)
-    plot(x,statef4(301,:))
+    plot(x,statef4(end,:))
 
     figure()
     tile = tiledlayout(3,1);
     nexttile(tile,1)
-    plot(x,stateg2(301,:))
+    plot(x,stateg2(end,:))
     nexttile(tile,2)
-    plot(x,stateg3(301,:))
+    plot(x,stateg3(end,:))
     nexttile(tile,3)
-    plot(x,stateg4(301,:))
+    plot(x,stateg4(end,:))
 
 end
 
 end
 
 %effectwithdeltax(N,c,deltaT,xf)
+
+
+function effectwithdeltaT(M,f,g,c,x,deltax,tf)
+
+Nlist = [101,501,1001];
+deltaTlist = tf./(Nlist-1);
+
+
+for deltaT = deltaTlist 
+    index = find(deltaTlist == deltaT);
+    N = Nlist(index);
+
+    statef2 = zeros(N,(2.*M)-1);
+    statef2(1,:) = f;
+    stateg2 = zeros(N,(2.*M)-1);
+    stateg2(1,:) = g;
+
+    statef3 = zeros(N,(2.*M)-1);
+    statef3(1,:) = f;
+    stateg3 = zeros(N,(2.*M)-1);
+    stateg3(1,:) = g;
+
+    statef4 = zeros(N,(2.*M)-1);
+    statef4(1,:) = f;
+    stateg4 = zeros(N,(2.*M)-1);
+    stateg4(1,:) = g;
+
+    cour = c.*deltaT./deltax;
+    for loop = 2:1:N
+
+        statef2(loop,1) = 0;
+        statef2(loop,end) = 0;
+        stateg2(loop,1) = 0;
+        stateg2(loop,end) = 0;
+
+        statef3(loop,1) = 0;
+        statef3(loop,end) = 0;
+        stateg3(loop,1) = 0;
+        stateg3(loop,end) = 0;
+
+        statef4(loop,1) = 0;
+        statef4(loop,end) = 0;
+        stateg4(loop,1) = 0;
+        stateg4(loop,end) = 0;
+
+        for xn = 2:1:(2.*M)-2
+
+            statef2(loop,xn) = 0.5*(1-cour)*(statef2(loop-1,xn+1)) + 0.5*(1+cour)*(statef2(loop-1,xn-1));
+            stateg2(loop,xn) = 0.5*(1-cour)*(stateg2(loop-1,xn+1)) + 0.5*(1+cour)*(stateg2(loop-1,xn-1));
+
+            statef3(loop,xn) = (1-cour)*(statef3(loop-1,xn)) + (cour)*(statef3(loop-1,xn-1));
+            stateg3(loop,xn) = (1-cour)*(stateg3(loop-1,xn)) + (cour)*(stateg3(loop-1,xn-1));
+
+            statef4(loop,xn) = statef4(loop-1,xn) - 0.5*cour*(statef4(loop-1,xn+1)-statef4(loop-1,xn-1)) + 0.5*cour^2*(statef4(loop-1,xn+1)-2*statef4(loop-1,xn)+statef4(loop-1,xn-1));
+            stateg4(loop,xn) = stateg4(loop-1,xn) - 0.5*cour*(stateg4(loop-1,xn+1)-stateg4(loop-1,xn-1)) + 0.5*cour^2*(stateg4(loop-1,xn+1)-2*stateg4(loop-1,xn)+stateg4(loop-1,xn-1));
+        end
+
+    end
+    figure()
+    tile = tiledlayout(3,1);
+    nexttile(tile,1)
+    plot(x,statef2(end,:))
+    nexttile(tile,2)
+    plot(x,statef3(end,:))
+    nexttile(tile,3)
+    plot(x,statef4(end,:))
+
+    figure()
+    tile = tiledlayout(3,1);
+    nexttile(tile,1)
+    plot(x,stateg2(end,:))
+    nexttile(tile,2)
+    plot(x,stateg3(end,:))
+    nexttile(tile,3)
+    plot(x,stateg4(end,:))
+
+end
+
+end
+
+%effectwithdeltaT(M,f,g,c,x,deltax,tf)
